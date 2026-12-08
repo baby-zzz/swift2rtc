@@ -4,8 +4,9 @@ Talk to IP cameras from Swift: find them with WS-Discovery, read and control the
 profiles, stream and snapshot URIs, PTZ), and play their RTSP streams with Apple's own decoders (VideoToolbox for
 H.264/H.265, AVAudioEngine for G.711 and AAC). No dependencies beyond Apple's frameworks.
 
-It is extracted from the iOS app of [Baby Zzz](https://babyzzz.app), a baby monitor that also shows ONVIF cameras, and
-is the Swift sibling of [kotlin2rtc](https://github.com/mafischer/kotlin2rtc), which carries the same protocol code for
+Made by [Baby Zzz's](https://babyzzz.app/open-source). It is extracted from the iOS app of
+[Baby Zzz's](https://babyzzz.app), a baby monitor that also shows ONVIF cameras, and
+is the Swift sibling of [kotlin2rtc](https://github.com/baby-zzz/kotlin2rtc), which carries the same protocol code for
 the JVM and Android. The name nods to [go2rtc](https://github.com/AlexxIT/go2rtc).
 
 **Status: pre-1.0.** The public API may still change between minor versions.
@@ -52,7 +53,7 @@ Swift Package Manager, in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/mafischer/swift2rtc.git", from: "0.1.0"),
+    .package(url: "https://github.com/baby-zzz/swift2rtc.git", from: "0.1.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -62,7 +63,7 @@ targets: [
 ]
 ```
 
-In Xcode: File > Add Package Dependencies... and enter `https://github.com/mafischer/swift2rtc.git`.
+In Xcode: File > Add Package Dependencies... and enter `https://github.com/baby-zzz/swift2rtc.git`.
 
 ## Quick start
 
