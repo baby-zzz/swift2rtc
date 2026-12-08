@@ -1,5 +1,8 @@
 # swift2rtc
 
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fbaby-zzz%2Fswift2rtc%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/baby-zzz/swift2rtc)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fbaby-zzz%2Fswift2rtc%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/baby-zzz/swift2rtc)
+
 Talk to IP cameras from Swift: find them with WS-Discovery, read and control them over ONVIF (device information,
 profiles, stream and snapshot URIs, PTZ), and play their RTSP streams with Apple's own decoders (VideoToolbox for
 H.264/H.265, AVAudioEngine for G.711 and AAC). No dependencies beyond Apple's frameworks.
