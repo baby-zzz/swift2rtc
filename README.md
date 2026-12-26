@@ -5,7 +5,8 @@
 
 Talk to IP cameras from Swift: find them with WS-Discovery, read and control them over ONVIF (device information,
 profiles, stream and snapshot URIs, PTZ), and play their RTSP streams with Apple's own decoders (VideoToolbox for
-H.264/H.265, AVAudioEngine for G.711 and AAC). No dependencies beyond Apple's frameworks.
+H.264/H.265, AVAudioEngine for G.711 and AAC), and talk to their speakers (the ONVIF audio backchannel, Tapo's talk
+channel). No dependencies beyond Apple's frameworks.
 
 Made by [Baby Zzz's](https://babyzzz.app/open-source). It is extracted from the iOS app of
 [Baby Zzz's](https://babyzzz.app), a baby monitor that also shows ONVIF cameras, and
@@ -18,12 +19,12 @@ the JVM and Android. The name nods to [go2rtc](https://github.com/AlexxIT/go2rtc
 
 | Product | What it holds |
 |---------|---------------|
-| `Swift2RTCCore` | HTTP Digest (RFC 7616: MD5, MD5-sess, qop `auth`), the namespace-tolerant SOAP/XML reader (`SoapXML`, no DTDs), the `LanHTTPTransport` protocol with its Network.framework default `SocketLanTransport` (plain HTTP only to addresses you allow), `InetAddress` / `LinkSubnet` / `LocalNetwork` (which addresses count as local or private), `RTSPURLs` (credentials and hosts in camera URLs), the `Swift2RTCLogger` protocol (no-op by default), `OnvifCredentials` and `OnvifError` |
-| `Swift2RTCOnvif` | WS-Discovery (`WSDiscovery`, `WSDiscoveryMessages`), `OnvifClient` (WS-Security UsernameToken with the camera's clock, Digest fallback, GetCapabilities/GetServices, profiles, stream and snapshot URIs, PTZ ContinuousMove/Stop/GetNodes/GetStatus), `OnvifSoap` and `OnvifParser`, `PTZController` (ordered per-camera commands, optical zoom probe), `NetworkCameraProbe` and `CameraIdentity` (is the device at this address the camera, before any login goes to it) |
-| `Swift2RTCRTSP` | `RTSPSession` (RFC 2326 over TCP with interleaved RTP, Digest or Basic, keep-alive, media timeout), `SDP`, `RTPPacket`, H.264/H.265 depacketization (`VideoDepacketizer`), AAC (RFC 3640) and G.711, `VideoDecoder` (VideoToolbox, NV12 output), `AudioPlayback`, and `RTSPPlayer`, which ties them together and hands you decoded `CVPixelBuffer`s |
+| `Swift2RTCCore` | HTTP Digest (RFC 7616: MD5, MD5-sess, qop `auth`), the namespace-tolerant SOAP/XML reader (`SoapXML`, no DTDs), the `G711`, `BackchannelLink` and `BackchannelError` (a camera's speaker), `RTSPByteStream` / `NWByteStream`, the `LanHTTPTransport` protocol with its Network.framework default `SocketLanTransport` (plain HTTP only to addresses you allow), `InetAddress` / `LinkSubnet` / `LocalNetwork` (which addresses count as local or private), `RTSPURLs` (credentials and hosts in camera URLs), the `Swift2RTCLogger` protocol (no-op by default), `OnvifCredentials` and `OnvifError` |
+| `Swift2RTCOnvif` | WS-Discovery (`WSDiscovery`, `WSDiscoveryMessages`), `OnvifClient` (WS-Security UsernameToken with the camera's clock, Digest fallback, GetCapabilities/GetServices, profiles, stream and snapshot URIs, PTZ ContinuousMove/Stop/GetNodes/GetStatus), `OnvifSoap` and `OnvifParser`, `PTZController` (ordered per-camera commands, optical zoom probe), `OnvifSpeakerLevel` (AudioOutputConfiguration), `NetworkCameraProbe` and `CameraIdentity` (is the device at this address the camera, before any login goes to it) |
+| `Swift2RTCRTSP` | `RTSPSession` (RFC 2326 over TCP with interleaved RTP, Digest or Basic, keep-alive, media timeout), `SDP`, `RTPPacket`, H.264/H.265 depacketization (`VideoDepacketizer`), AAC (RFC 3640) and G.711, `VideoDecoder` (VideoToolbox, NV12 output), `AudioPlayback`, and `RTSPPlayer`, which ties them together and hands you decoded `CVPixelBuffer`s; `RTSPBackchannelClient` and `BackchannelOffer` (the ONVIF audio backchannel, G.711) |
+| `Swift2RTCTapo` | `TapoTalkClient`, `TapoKey`: a TP-Link Tapo camera's speaker over Tapo's own protocol ([README](Sources/Swift2RTCTapo/README.md)) |
 
-`Swift2RTCOnvif` and `Swift2RTCRTSP` re-export `Swift2RTCCore`. A fourth target, `Swift2RTCTapo`, is a placeholder
-for the planned Tapo backchannel (see below).
+`Swift2RTCOnvif`, `Swift2RTCRTSP` and `Swift2RTCTapo` re-export `Swift2RTCCore`.
 
 Platforms: iOS 17 and macOS 14 or later. Swift 6.2 or later (Swift 6 language mode, strict concurrency).
 
@@ -36,9 +37,19 @@ Platforms: iOS 17 and macOS 14 or later. Swift 6.2 or later (Swift 6 language mo
 - **WS-Discovery** Probe for `NetworkVideoTransmitter`, multicast or unicast.
 - **RTSP** 1.0 over TCP (RTP interleaved), video **H.264** and **H.265**, audio **G.711 µ-law/A-law** and **AAC**
   (`mpeg4-generic`, AAC-hbr). No UDP transport, no RTSPS, no MJPEG.
-- **Not yet:** the ONVIF Profile T **audio backchannel** (talking to the camera's speaker over RTSP). kotlin2rtc has it
-  (taken from the Android app); a Swift port is planned. The **Tapo** private protocol backchannel is planned for both
-  (see [Sources/Swift2RTCTapo/README.md](Sources/Swift2RTCTapo/README.md)).
+- **Talking to the speaker:** the ONVIF Profile T **audio backchannel** over RTSP with **G.711** µ-law and A-law, and
+  the **Tapo** talk channel. Not yet: AAC, G.726 and L16 backchannels (kotlin2rtc has them).
+
+```swift
+import Swift2RTCRTSP
+import Swift2RTCTapo
+
+let client = RTSPBackchannelClient(url: url)          // the login as user info, in memory only
+let speaker = try await client.open()                 // or TapoTalkClient(host: ip).open(TapoKey(password:)).link
+speaker.onClosed { print("the camera ended the talk") }
+try speaker.send(ulawPayload, as: .mu)                // 160 bytes every 20 ms; transcoded as the camera needs
+speaker.close()
+```
 
 ### Notes for iOS apps
 
@@ -169,7 +180,7 @@ and HTTP responders on the loopback interface.
 
 - [go2rtc](https://github.com/AlexxIT/go2rtc) (MIT, Copyright (c) 2022 Alexey Khit) and
   [pytapo](https://github.com/JurajNyiri/pytapo) (MIT, Copyright (c) 2020 Juraj Nyíri) are the protocol references
-  for the planned Tapo module; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+  for the Tapo module; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - The WS-Security password digest is checked against the example in the ONVIF Application Programmer's Guide, and HTTP
   Digest against RFC 2617's example.
 

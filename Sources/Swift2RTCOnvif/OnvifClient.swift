@@ -125,7 +125,7 @@ public final class OnvifClient {
     }
 
     /// Sends `body` to `url` and returns the parsed answer; throws `OnvifError`
-    private func call(_ url: String, _ body: String, authenticated: Bool = true, timeout: TimeInterval = OnvifClient.timeout) async throws -> SoapElement {
+    func call(_ url: String, _ body: String, authenticated: Bool = true, timeout: TimeInterval = OnvifClient.timeout) async throws -> SoapElement {
         let user = authenticated ? credentials.flatMap { $0.username.isEmpty ? nil : $0 } : nil
         let headers = ["Content-Type": OnvifSoap.contentType]
         var request = LanRequest(url: url, headers: headers, body: Data(OnvifSoap.envelope(body, security: user.map(securityHeader)).utf8), timeout: timeout)

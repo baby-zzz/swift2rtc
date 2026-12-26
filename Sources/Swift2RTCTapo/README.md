@@ -1,15 +1,13 @@
-# Swift2RTCTapo (planned)
+# Swift2RTCTapo
 
-Not implemented yet. This target only reserves the module name; it is not a product of the package.
-
-## What it will do
+## What it does
 
 Talk to a TP-Link Tapo camera's speaker (an audio backchannel) over Tapo's private streaming protocol, the way
 [go2rtc](https://github.com/AlexxIT/go2rtc) (`pkg/tapo`) and [pytapo](https://github.com/JurajNyiri/pytapo) do. Tapo
 cameras do not offer ONVIF Profile T's RTSP backchannel, so the ONVIF/RTSP route used for other cameras does not work
 for their speaker.
 
-## Planned design
+## Design
 
 - **Transport:** HTTP on the camera's port **8800** (not the RTSP port 554), one long-lived connection carrying
   multipart parts in both directions.
@@ -23,7 +21,14 @@ for their speaker.
   is on in the Tapo app (under Tapo Lab; the menu differs between app versions). The RTSP/ONVIF side additionally
   needs a camera account created in the Tapo app (Advanced Settings > Camera Account).
 
-The kotlin2rtc sibling project (`kotlin2rtc-tapo`) is planned the same way; both should agree on the wire.
+## Use
+
+`TapoKey(password:)` turns the TP-Link account password into the two hashes the login needs; keep those, not the
+password. `TapoTalkClient(host:).open(key)` returns a `BackchannelLink` and the hash the camera accepted: after `.md5`
+with a key that did not prefer it, set `md5Preferred` so the next talk costs no refused attempt (Tapo locks the account
+after a few). `isReachable()` only connects, for offering the control before any login.
+
+Not tested against a camera from this package's code; the protocol follows implementations that are.
 
 ## Acknowledgements
 
