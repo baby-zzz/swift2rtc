@@ -43,7 +43,7 @@ final class FakeDeviceStream: RTSPByteStream, @unchecked Sendable {
     func cancel() { lock.withLock { _cancelled = true } }
 
     func reply(_ data: Data) {
-        let (queue, onData) = lock.withLock { (queue, onData) }
+        let (queue, onData) = lock.withLock { (self.queue, self.onData) }
         queue?.async { onData?(data) }
     }
 
@@ -51,7 +51,7 @@ final class FakeDeviceStream: RTSPByteStream, @unchecked Sendable {
 
     /// The device closes the connection
     func drop() {
-        let (queue, onClose) = lock.withLock { (queue, onClose) }
+        let (queue, onClose) = lock.withLock { (self.queue, self.onClose) }
         queue?.async { onClose?(false) }
     }
 }
