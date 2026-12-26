@@ -15,16 +15,16 @@ let package = Package(
         .library(name: "Swift2RTCCore", targets: ["Swift2RTCCore"]),
         .library(name: "Swift2RTCOnvif", targets: ["Swift2RTCOnvif"]),
         .library(name: "Swift2RTCRTSP", targets: ["Swift2RTCRTSP"]),
+        .library(name: "Swift2RTCTapo", targets: ["Swift2RTCTapo"]),
     ],
     targets: [
         .target(name: "Swift2RTCCore", swiftSettings: concurrency),
         .target(name: "Swift2RTCOnvif", dependencies: ["Swift2RTCCore"], swiftSettings: concurrency),
         .target(name: "Swift2RTCRTSP", dependencies: ["Swift2RTCCore"], swiftSettings: concurrency),
-        // Planned: the Tapo private-protocol audio backchannel (see its README); not a product yet
         .target(name: "Swift2RTCTapo", dependencies: ["Swift2RTCCore"], exclude: ["README.md"], swiftSettings: concurrency),
         .testTarget(
             name: "Swift2RTCTests",
-            dependencies: ["Swift2RTCCore", "Swift2RTCOnvif", "Swift2RTCRTSP"],
+            dependencies: ["Swift2RTCCore", "Swift2RTCOnvif", "Swift2RTCRTSP", "Swift2RTCTapo"],
             resources: [.copy("Fixtures")],
             swiftSettings: concurrency
         ),
