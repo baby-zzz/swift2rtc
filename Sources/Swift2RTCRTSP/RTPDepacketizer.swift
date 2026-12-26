@@ -231,28 +231,7 @@ public enum AACDepacketizer {
 }
 
 /// G.711 to 16-bit linear PCM (ITU-T G.711)
-public enum G711 {
-    /// One µ-law byte as a 16-bit sample
-    public static func decodeMuLaw(_ byte: UInt8) -> Int16 {
-        let value = ~byte
-        let sign = value & 0x80
-        let exponent = Int((value >> 4) & 0x07)
-        let mantissa = Int(value & 0x0F)
-        let magnitude = ((mantissa << 3) + 0x84) << exponent
-        return Int16(sign != 0 ? 0x84 - magnitude : magnitude - 0x84)
-    }
-
-    /// One A-law byte as a 16-bit sample
-    public static func decodeALaw(_ byte: UInt8) -> Int16 {
-        let value = byte ^ 0x55
-        let sign = value & 0x80
-        let exponent = Int((value >> 4) & 0x07)
-        let mantissa = Int(value & 0x0F)
-        var magnitude = (mantissa << 4) + 8
-        if exponent != 0 { magnitude = (magnitude + 0x100) << (exponent - 1) }
-        return Int16(sign != 0 ? magnitude : -magnitude)
-    }
-
+extension G711 {
     /// A G.711 payload (`.pcma` A-law, else µ-law) as 16-bit samples
     public static func decode(_ payload: Data, codec: RTSPCodec) -> [Int16] {
         payload.map { codec == .pcma ? decodeALaw($0) : decodeMuLaw($0) }

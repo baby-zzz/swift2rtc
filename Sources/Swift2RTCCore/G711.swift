@@ -36,19 +36,23 @@ public enum G711 {
     }
 
     public static func decode(_ code: UInt8, law: G711Law) -> Int16 {
-        switch law {
-        case .mu:
-            let inverted = ~Int(code) & 0xFF
-            let value = (((inverted & 0x0F) << 3) + muBias) << ((inverted & 0x70) >> 4)
-            return Int16(inverted & 0x80 != 0 ? muBias - value : value - muBias)
-        case .a:
-            let inverted = Int(code) ^ 0x55
-            let segment = (inverted & 0x70) >> 4
-            var value = (inverted & 0x0F) << 4
-            value += segment == 0 ? 8 : 0x108
-            if segment > 1 { value <<= segment - 1 }
-            return Int16(inverted & 0x80 != 0 ? value : -value)
-        }
+        law == .mu ? decodeMuLaw(code) : decodeALaw(code)
+    }
+
+    /// One µ-law byte as a 16-bit sample
+    public static func decodeMuLaw(_ byte: UInt8) -> Int16 {
+        let value = ~byte
+        let magnitude = ((Int(value & 0x0F) << 3) + muBias) << Int((value >> 4) & 0x07)
+        return Int16(value & 0x80 != 0 ? muBias - magnitude : magnitude - muBias)
+    }
+
+    /// One A-law byte as a 16-bit sample
+    public static func decodeALaw(_ byte: UInt8) -> Int16 {
+        let value = byte ^ 0x55
+        let exponent = Int((value >> 4) & 0x07)
+        var magnitude = (Int(value & 0x0F) << 4) + 8
+        if exponent != 0 { magnitude = (magnitude + 0x100) << (exponent - 1) }
+        return Int16(value & 0x80 != 0 ? magnitude : -magnitude)
     }
 
     /// A payload of one law as the other; as it is when the camera takes what it was given
